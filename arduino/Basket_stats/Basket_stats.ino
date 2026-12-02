@@ -1,48 +1,91 @@
-const int LDR_PIN = A0;  
-const int LED_PIN = 7;    
+// ===== Pinnen =====
+const int LDR_PIN = A0;   
+const int LED_PIN = 7;   
+const int KNOP_PIN = 2;    
+const int TRIG_PIN = 9;   
+const int ECHO_PIN = 10;   
 
-int normaal;             
-int drempel;              
-bool balInStraal = false; 
-int aantalBallen = 0;
+const int WORP_TIJD = 3000; 
 
-unsigned long laatsteMeting = 0;  
+// ===== Lichtpoort =====
+int normaal;                     
+int drempel;                       
+unsigned long laatsteMeting = 0;   
+
+// ===== Worp =====
+bool worpBezig = false;            
+unsigned long worpStart = 0;     
+int worpAfstand = 0;              
+int vorigeKnop = HIGH;            
 
 void setup() {
   Serial.begin(9600);
   pinMode(LED_PIN, OUTPUT);
-  digitalWrite(LED_PIN, HIGH);     
-  delay(500);                      
+  pinMode(KNOP_PIN, INPUT_PULLUP);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
 
-  normaal = analogRead(LDR_PIN);   
-  drempel = normaal - 50;          
-
-  Serial.print("Normaal: ");
-  Serial.println(normaal);
-  Serial.print("Drempel: ");
-  Serial.println(drempel);
+  digitalWrite(LED_PIN, HIGH);   
+  delay(500);
+  meetNormaal();
+  Serial.println("Klaar! Druk op de knop om te gooien.");
 }
 
 void loop() {
-  int huidig = analogRead(LDR_PIN);  
-
-  
-  if (huidig < drempel && balInStraal == false) {
-    balInStraal = true;
-    aantalBallen = aantalBallen + 1;
-    Serial.print("Bal! Aantal: ");
-    Serial.println(aantalBallen);
+ 
+  int knop = digitalRead(KNOP_PIN);
+  if (knop == LOW && vorigeKnop == HIGH && worpBezig == false) {
+    startWorp();
   }
+  vorigeKnop = knop;
 
-  
-  if (huidig >= drempel) {
-    balInStraal = false;
+  if (worpBezig == true) {
+    int huidig = analogRead(LDR_PIN);
+    if (huidig < drempel) {
+      eindeWorp(1);                         
+    } else if (millis() - worpStart > WORP_TIJD) {
+      eindeWorp(0);                     
+    }
+  } else if (millis() - laatsteMeting > 5000) {
+    meetNormaal();                        
   }
+}
 
-    /
-  if (balInStraal == false && millis() - laatsteMeting > 5000) {
-    normaal = huidig;
-    drempel = normaal - 50;
-    laatsteMeting = millis();
-  }
+void meetNormaal() {
+  normaal = analogRead(LDR_PIN);
+  drempel = normaal - 50;
+  laatsteMeting = millis();
+}
+
+
+void startWorp() {
+  worpAfstand = leesAfstand();
+  worpStart = millis();
+  worpBezig = true;
+  Serial.print("Worp gestart vanaf ");
+  Serial.print(worpAfstand);
+  Serial.println(" cm");
+}
+
+
+void eindeWorp(int raak) {
+  Serial.print("SHOT,");
+  Serial.print(raak);
+  Serial.print(",");
+  Serial.println(worpAfstand);
+  worpBezig = false;
+  laatsteMeting = millis();   
+}
+
+
+int leesAfstand() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long tijd = pulseIn(ECHO_PIN, HIGH, 30000);
+  int cm = tijd * 0.0343 / 2;
+  return cm;
 }
