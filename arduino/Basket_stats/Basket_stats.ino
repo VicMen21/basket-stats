@@ -3,7 +3,8 @@ const int LDR_PIN = A0;
 const int LED_PIN = 7;   
 const int KNOP_PIN = 2;    
 const int TRIG_PIN = 9;   
-const int ECHO_PIN = 10;   
+const int ECHO_PIN = 10;
+const int BUZZER_PIN = 8;
 
 const int WORP_TIJD = 3000; 
 
@@ -24,6 +25,7 @@ void setup() {
   pinMode(KNOP_PIN, INPUT_PULLUP);
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
 
   digitalWrite(LED_PIN, HIGH);   
   delay(500);
@@ -65,6 +67,7 @@ void startWorp() {
   Serial.print("Worp gestart vanaf ");
   Serial.print(worpAfstand);
   Serial.println(" cm");
+  tone(BUZZER_PIN, 1000, 80); 
 }
 
 
@@ -74,7 +77,12 @@ void eindeWorp(int raak) {
   Serial.print(",");
   Serial.println(worpAfstand);
   worpBezig = false;
-  laatsteMeting = millis();   
+  laatsteMeting = millis();
+    if (raak == 1) {
+    tone(BUZZER_PIN, 1500, 200);  
+  } else {
+    tone(BUZZER_PIN, 300, 400);   
+  }
 }
 
 
