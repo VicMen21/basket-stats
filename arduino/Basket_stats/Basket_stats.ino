@@ -1,3 +1,6 @@
+#define IR_USE_AVR_TIMER1 
+#include <IRremote.hpp>
+
 // ===== Pinnen =====
 const int LDR_PIN = A0;   
 const int LED_PIN = 7;   
@@ -5,6 +8,8 @@ const int KNOP_PIN = 2;
 const int TRIG_PIN = 9;   
 const int ECHO_PIN = 10;
 const int BUZZER_PIN = 8;
+const int IR_PIN = 12;       
+const int IR_START = 69;     
 
 const int WORP_TIJD = 3000; 
 
@@ -26,6 +31,7 @@ void setup() {
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
   pinMode(BUZZER_PIN, OUTPUT);
+  IrReceiver.begin(IR_PIN);
 
   digitalWrite(LED_PIN, HIGH);   
   delay(500);
@@ -40,6 +46,15 @@ void loop() {
     startWorp();
   }
   vorigeKnop = knop;
+
+    
+  if (IrReceiver.decode() == true) {
+    int code = IrReceiver.decodedIRData.command;
+    IrReceiver.resume();
+    if (code == IR_START && worpBezig == false) {
+      startWorp();
+    }
+  }
 
   if (worpBezig == true) {
     int huidig = analogRead(LDR_PIN);
