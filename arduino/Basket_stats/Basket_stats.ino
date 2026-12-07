@@ -27,6 +27,7 @@ bool worpBezig = false;            // loopt er nu een worp?
 unsigned long worpStart = 0;       // wanneer de worp begon
 int worpAfstand = 0;               // afstand van de speler bij het starten van de worp
 int vorigeKnop = HIGH;             // stand van de knop in de vorige loop
+unsigned long laatsteData = 0;     // wanneer de sensorwaarden voor het laatst gestuurd zijn
 
 void setup() {
   Serial.begin(9600);
@@ -73,6 +74,10 @@ void loop() {
     }
   } else if (millis() - laatsteMeting > 5000) {
     meetNormaal();                                 // om de 5 seconden normaal licht opnieuw meten
+  }
+    // Elke 200 ms de sensorwaarden sturen, maar niet tijdens een worp
+  if (worpBezig == false && millis() - laatsteData >= 200) {
+    stuurData();
   }
 }
 
@@ -129,4 +134,17 @@ int leesAfstand() {
   // Tijd omrekenen naar cm: geluid gaat 0,0343 cm per microseconde, gedeeld door 2 (heen en terug)
   int cm = tijd * 0.0343 / 2;
   return cm;
+}
+
+// Stuurt de huidige lichtwaarde en afstand naar Node-RED, bv. DATA,812,143
+void stuurData() {
+  int licht = analogRead(LDR_PIN);
+  int afstand = leesAfstand();
+
+  Serial.print("DATA,");
+  Serial.print(licht);
+  Serial.print(",");
+  Serial.println(afstand);
+
+  laatsteData = millis();
 }
