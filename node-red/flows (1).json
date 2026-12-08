@@ -152,7 +152,7 @@
         "y": 280,
         "wires": [
             [
-                "74da394a4945762c"
+                "4f7f76aab3f82c17"
             ]
         ]
     },
@@ -160,20 +160,153 @@
         "id": "74da394a4945762c",
         "type": "debug",
         "z": "776dbce6f2849535",
-        "name": "debug 1",
+        "name": "Iicht",
         "active": true,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
-        "complete": "false",
+        "complete": "payload",
+        "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 580,
-        "y": 280,
+        "x": 990,
+        "y": 220,
         "wires": []
     },
     {
-        "id": "510dd3d3d39b6f4e",
+        "id": "4f7f76aab3f82c17",
+        "type": "function",
+        "z": "776dbce6f2849535",
+        "name": "Opschonen",
+        "func": "// Haalt spaties en het einde-regel-teken weg vooraan en achteraan\nmsg.payload = msg.payload.trim();\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 280,
+        "wires": [
+            [
+                "01f8ebeac5911c04"
+            ]
+        ]
+    },
+    {
+        "id": "01f8ebeac5911c04",
+        "type": "switch",
+        "z": "776dbce6f2849535",
+        "name": "Geldig Bericht",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "regex",
+                "v": "^DATA,\\d{1,4},\\d{1,3}$",
+                "vt": "str",
+                "case": false
+            },
+            {
+                "t": "regex",
+                "v": "^SHOT,[01],\\d{1,3}$",
+                "vt": "str",
+                "case": false
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 600,
+        "y": 280,
+        "wires": [
+            [
+                "7d19ca0e4bc1ea01"
+            ],
+            [
+                "99231809eac8b939"
+            ]
+        ]
+    },
+    {
+        "id": "7d19ca0e4bc1ea01",
+        "type": "function",
+        "z": "776dbce6f2849535",
+        "name": "Splits DATA",
+        "func": "// Bericht ziet eruit als: DATA,812,143\nlet delen = msg.payload.split(\",\");   // in stukken knippen bij elke komma\n\nlet licht = Number(delen[1]);    // tweede stuk = lichtwaarde (0-1023)\nlet afstand = Number(delen[2]);  // derde stuk = afstand in cm\n\n// Lichtwaarde moet tussen 0 en 1023 liggen, anders negeren\nif (licht > 1023) {\n    return null;\n}\n\n// Uitgang 1 = licht, uitgang 2 = afstand\nreturn [{ payload: licht }, { payload: afstand }];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 810,
+        "y": 240,
+        "wires": [
+            [
+                "74da394a4945762c"
+            ],
+            [
+                "054253d7fa5a5ac7"
+            ]
+        ]
+    },
+    {
+        "id": "054253d7fa5a5ac7",
+        "type": "debug",
+        "z": "776dbce6f2849535",
+        "name": "afstand",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "99231809eac8b939",
+        "type": "function",
+        "z": "776dbce6f2849535",
+        "name": "Splits SHOT",
+        "func": "// Bericht ziet eruit als: SHOT,1,143\nlet delen = msg.payload.split(\",\");\n\nlet raak = Number(delen[1]);     // 1 = raak, 0 = mis\nlet afstand = Number(delen[2]);  // afstand in cm\n\nmsg.payload = { raak: raak, afstand: afstand };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 810,
+        "y": 340,
+        "wires": [
+            [
+                "0073e60f86484ea0"
+            ]
+        ]
+    },
+    {
+        "id": "0073e60f86484ea0",
+        "type": "debug",
+        "z": "776dbce6f2849535",
+        "name": "raak",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1010,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "6f12407e1e1bfedd",
         "type": "global-config",
         "env": [],
         "modules": {
