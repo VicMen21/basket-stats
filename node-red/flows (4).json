@@ -408,8 +408,8 @@
         "type": "function",
         "z": "776dbce6f2849535",
         "name": "Statistieken",
-        "func": "// Telt de worpen en berekent het scorepercentage\n// Binnenkomend bericht: { raak: 1, afstand: 143 }\n\n// Tellers ophalen uit het geheugen (bij de eerste worp bestaan ze nog niet)\nlet aantal = flow.get(\"aantal\");\nif (aantal == undefined) {\n    aantal = 0;\n}\nlet aantalRaak = flow.get(\"aantalRaak\");\nif (aantalRaak == undefined) {\n    aantalRaak = 0;\n}\n\n// Deze worp meetellen\naantal = aantal + 1;\nif (msg.payload.raak == 1) {\n    aantalRaak = aantalRaak + 1;\n}\n\n// Tellers terug opslaan voor de volgende worp\nflow.set(\"aantal\", aantal);\nflow.set(\"aantalRaak\", aantalRaak);\n\n// Scorepercentage berekenen\nlet scorePercentage = Math.round(aantalRaak / aantal * 100);\n\nmsg.payload = {\n    aantal: aantal,\n    aantalRaak: aantalRaak,\n    scorePercentage: scorePercentage\n};\nreturn msg;",
-        "outputs": 1,
+        "func": "// Telt de worpen en berekent de statistieken\n// Binnenkomend bericht: { raak: 1, afstand: 143 }\n\n// Tellers ophalen uit het geheugen (bij de eerste worp bestaan ze nog niet)\nlet aantal = flow.get(\"aantal\");\nif (aantal == undefined) {\n    aantal = 0;\n}\nlet aantalRaak = flow.get(\"aantalRaak\");\nif (aantalRaak == undefined) {\n    aantalRaak = 0;\n}\nlet huidigeReeks = flow.get(\"huidigeReeks\");\nif (huidigeReeks == undefined) {\n    huidigeReeks = 0;\n}\nlet langsteReeks = flow.get(\"langsteReeks\");\nif (langsteReeks == undefined) {\n    langsteReeks = 0;\n}\n\n// Deze worp meetellen\naantal = aantal + 1;\nif (msg.payload.raak == 1) {\n    aantalRaak = aantalRaak + 1;\n    huidigeReeks = huidigeReeks + 1;     // raak -> reeks +1\n} else {\n    huidigeReeks = 0;                    // mis -> reeks opnieuw vanaf 0\n}\n\n// Nieuw record?\nif (huidigeReeks > langsteReeks) {\n    langsteReeks = huidigeReeks;\n}\n\n// Tellers terug opslaan voor de volgende worp\nflow.set(\"aantal\", aantal);\nflow.set(\"aantalRaak\", aantalRaak);\nflow.set(\"huidigeReeks\", huidigeReeks);\nflow.set(\"langsteReeks\", langsteReeks);\n\n// Scorepercentage berekenen\nlet scorePercentage = Math.round(aantalRaak / aantal * 100);\n\n// Uitgang 1: de statistieken\nmsg.payload = {\n    aantal: aantal,\n    aantalRaak: aantalRaak,\n    scorePercentage: scorePercentage,\n    huidigeReeks: huidigeReeks,\n    langsteReeks: langsteReeks\n};\n\n// Uitgang 2: ON FIRE-melding, alleen op het moment dat je 3 keer raak op rij hebt\nlet alarm = null;\nif (huidigeReeks == 3) {\n    alarm = {\n        topic: \"ON FIRE! 🔥\",\n        payload: \"3 keer raak op rij!\"\n    };\n}\n\nreturn [msg, alarm];",
+        "outputs": 2,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
@@ -421,7 +421,12 @@
             [
                 "176a9ea010cd6e64",
                 "58eb167c7634c062",
-                "53df584c6cee377d"
+                "53df584c6cee377d",
+                "7e587e4235f9c9d2",
+                "61a393f3839b019d"
+            ],
+            [
+                "5374bd98a6a9ab35"
             ]
         ]
     },
@@ -459,8 +464,8 @@
         "font": "",
         "fontSize": 16,
         "color": "#000000",
-        "x": 1360,
-        "y": 300,
+        "x": 1380,
+        "y": 240,
         "wires": []
     },
     {
@@ -480,8 +485,8 @@
         "font": "",
         "fontSize": 16,
         "color": "#000000",
-        "x": 1390,
-        "y": 420,
+        "x": 1410,
+        "y": 320,
         "wires": []
     },
     {
@@ -501,12 +506,73 @@
         "font": "",
         "fontSize": 16,
         "color": "#000000",
-        "x": 1330,
+        "x": 1390,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "7e587e4235f9c9d2",
+        "type": "ui_text",
+        "z": "776dbce6f2849535",
+        "group": "b92b97a860c17b62",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Huidige reeks",
+        "format": "{{msg.payload.huidigeReeks}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1420,
         "y": 360,
         "wires": []
     },
     {
-        "id": "c4a204a3ed7fd8c7",
+        "id": "61a393f3839b019d",
+        "type": "ui_text",
+        "z": "776dbce6f2849535",
+        "group": "b92b97a860c17b62",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Langste reeks",
+        "format": "{{msg.payload.langsteReeks}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1420,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "5374bd98a6a9ab35",
+        "type": "ui_toast",
+        "z": "776dbce6f2849535",
+        "position": "top right",
+        "displayTime": "3",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "",
+        "x": 1410,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "c237ad3d5bfc0cbb",
         "type": "global-config",
         "env": [],
         "modules": {
