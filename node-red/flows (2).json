@@ -10,7 +10,7 @@
     {
         "id": "107dfeb47391d1bc",
         "type": "ui_tab",
-        "name": "Home",
+        "name": "Live",
         "icon": "dashboard",
         "disabled": false,
         "hidden": false
@@ -143,6 +143,17 @@
         "responsetimeout": 10000
     },
     {
+        "id": "73c20c6608f40b2e",
+        "type": "ui_group",
+        "name": "Sensoren",
+        "tab": "107dfeb47391d1bc",
+        "order": 2,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
         "id": "3ffae4fc3fe70522",
         "type": "serial in",
         "z": "776dbce6f2849535",
@@ -155,23 +166,6 @@
                 "4f7f76aab3f82c17"
             ]
         ]
-    },
-    {
-        "id": "74da394a4945762c",
-        "type": "debug",
-        "z": "776dbce6f2849535",
-        "name": "Iicht",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 990,
-        "y": 220,
-        "wires": []
     },
     {
         "id": "4f7f76aab3f82c17",
@@ -244,29 +238,14 @@
         "y": 240,
         "wires": [
             [
-                "74da394a4945762c"
+                "52d8266eef6a1122",
+                "ba04c42674423aef",
+                "be27c9e74ff626aa"
             ],
             [
-                "054253d7fa5a5ac7"
+                "754270b018afb972"
             ]
         ]
-    },
-    {
-        "id": "054253d7fa5a5ac7",
-        "type": "debug",
-        "z": "776dbce6f2849535",
-        "name": "afstand",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 1000,
-        "y": 260,
-        "wires": []
     },
     {
         "id": "99231809eac8b939",
@@ -306,7 +285,141 @@
         "wires": []
     },
     {
-        "id": "6f12407e1e1bfedd",
+        "id": "754270b018afb972",
+        "type": "ui_gauge",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "group": "73c20c6608f40b2e",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Afstand speler",
+        "label": "cm",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "200",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1020,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "52d8266eef6a1122",
+        "type": "ui_chart",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "group": "73c20c6608f40b2e",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "Lichtwaarde lichtpoort",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "1023",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1040,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ba04c42674423aef",
+        "type": "ui_text",
+        "z": "776dbce6f2849535",
+        "group": "73c20c6608f40b2e",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "LDR ruwe waarde (0-1023)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1060,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "be27c9e74ff626aa",
+        "type": "function",
+        "z": "776dbce6f2849535",
+        "name": "Omrekenen naar volt",
+        "func": "// De Arduino meet spanning van 0 tot 5 volt in 1024 stapjes (0 tot 1023)\n// Dus 1 stapje = 5 / 1023 volt\nlet ruw = msg.payload;\nlet volt = ruw * 5 / 1023;\n\n// Afronden op 2 cijfers na de komma, bv. 3.97\nmsg.payload = volt.toFixed(2);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1040,
+        "y": 60,
+        "wires": [
+            [
+                "4ca9997e056e3488"
+            ]
+        ]
+    },
+    {
+        "id": "4ca9997e056e3488",
+        "type": "ui_text",
+        "z": "776dbce6f2849535",
+        "group": "73c20c6608f40b2e",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "LDR spanning",
+        "format": "{{msg.payload}} V",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1320,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "e48c5a7c296b9ddb",
         "type": "global-config",
         "env": [],
         "modules": {
