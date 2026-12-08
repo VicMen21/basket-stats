@@ -24,7 +24,8 @@
                 "default": "#0094CE",
                 "baseColor": "#0094CE",
                 "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
-                "edited": false
+                "edited": true,
+                "reset": false
             },
             "darkTheme": {
                 "default": "#097479",
@@ -114,7 +115,7 @@
     {
         "id": "b92b97a860c17b62",
         "type": "ui_group",
-        "name": "group1",
+        "name": "Worpen",
         "tab": "107dfeb47391d1bc",
         "order": 1,
         "disp": true,
@@ -263,26 +264,10 @@
         "y": 340,
         "wires": [
             [
-                "0073e60f86484ea0"
+                "0073e60f86484ea0",
+                "e2bf0a67839263ba"
             ]
         ]
-    },
-    {
-        "id": "0073e60f86484ea0",
-        "type": "debug",
-        "z": "776dbce6f2849535",
-        "name": "raak",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 1010,
-        "y": 340,
-        "wires": []
     },
     {
         "id": "754270b018afb972",
@@ -419,7 +404,109 @@
         "wires": []
     },
     {
-        "id": "e48c5a7c296b9ddb",
+        "id": "e2bf0a67839263ba",
+        "type": "function",
+        "z": "776dbce6f2849535",
+        "name": "Statistieken",
+        "func": "// Telt de worpen en berekent het scorepercentage\n// Binnenkomend bericht: { raak: 1, afstand: 143 }\n\n// Tellers ophalen uit het geheugen (bij de eerste worp bestaan ze nog niet)\nlet aantal = flow.get(\"aantal\");\nif (aantal == undefined) {\n    aantal = 0;\n}\nlet aantalRaak = flow.get(\"aantalRaak\");\nif (aantalRaak == undefined) {\n    aantalRaak = 0;\n}\n\n// Deze worp meetellen\naantal = aantal + 1;\nif (msg.payload.raak == 1) {\n    aantalRaak = aantalRaak + 1;\n}\n\n// Tellers terug opslaan voor de volgende worp\nflow.set(\"aantal\", aantal);\nflow.set(\"aantalRaak\", aantalRaak);\n\n// Scorepercentage berekenen\nlet scorePercentage = Math.round(aantalRaak / aantal * 100);\n\nmsg.payload = {\n    aantal: aantal,\n    aantalRaak: aantalRaak,\n    scorePercentage: scorePercentage\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1090,
+        "y": 360,
+        "wires": [
+            [
+                "176a9ea010cd6e64",
+                "58eb167c7634c062",
+                "53df584c6cee377d"
+            ]
+        ]
+    },
+    {
+        "id": "0073e60f86484ea0",
+        "type": "debug",
+        "z": "776dbce6f2849535",
+        "name": "raak",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1030,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "176a9ea010cd6e64",
+        "type": "ui_text",
+        "z": "776dbce6f2849535",
+        "group": "b92b97a860c17b62",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Aantal worpen",
+        "format": "{{msg.payload.aantal}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1360,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "53df584c6cee377d",
+        "type": "ui_text",
+        "z": "776dbce6f2849535",
+        "group": "b92b97a860c17b62",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Scorepercentage",
+        "format": "{{msg.payload.scorePercentage}} %",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1390,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "58eb167c7634c062",
+        "type": "ui_text",
+        "z": "776dbce6f2849535",
+        "group": "b92b97a860c17b62",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Raak",
+        "format": "{{msg.payload.aantalRaak}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1330,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "c4a204a3ed7fd8c7",
         "type": "global-config",
         "env": [],
         "modules": {
