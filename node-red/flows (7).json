@@ -113,17 +113,6 @@
         }
     },
     {
-        "id": "b92b97a860c17b62",
-        "type": "ui_group",
-        "name": "Worpen",
-        "tab": "107dfeb47391d1bc",
-        "order": 1,
-        "disp": true,
-        "width": 6,
-        "collapse": false,
-        "className": ""
-    },
-    {
         "id": "58d09d29df29185a",
         "type": "serial-port",
         "name": "",
@@ -149,6 +138,46 @@
         "name": "Sensoren",
         "tab": "107dfeb47391d1bc",
         "order": 2,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "b62136a9920e0ad0",
+        "type": "ui_tab",
+        "name": "Statistieken",
+        "icon": "dashboard",
+        "order": 2,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "d95e9dca048c48ef",
+        "type": "ui_tab",
+        "name": "Instellingen",
+        "icon": "dashboard",
+        "order": 3,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "dd48673e92b3d2bb",
+        "type": "ui_group",
+        "name": "Instellingen",
+        "tab": "d95e9dca048c48ef",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "b92b97a860c17b62",
+        "type": "ui_group",
+        "name": "Worpen",
+        "tab": "b62136a9920e0ad0",
+        "order": 1,
         "disp": true,
         "width": 6,
         "collapse": false,
@@ -664,7 +693,7 @@
         "type": "ui_button",
         "z": "776dbce6f2849535",
         "name": "",
-        "group": "b92b97a860c17b62",
+        "group": "dd48673e92b3d2bb",
         "order": 9,
         "width": 0,
         "height": 0,
@@ -716,7 +745,240 @@
         ]
     },
     {
-        "id": "457b1ba0b5a42d8e",
+        "id": "5c973d55b021a140",
+        "type": "serial out",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "serial": "58d09d29df29185a",
+        "x": 710,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "2d6e4986389b98a1",
+        "type": "ui_slider",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "label": "Gevoeligheid lichtpoort",
+        "tooltip": "",
+        "group": "dd48673e92b3d2bb",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "10",
+        "max": "300",
+        "step": "10",
+        "className": "",
+        "x": 300,
+        "y": 440,
+        "wires": [
+            [
+                "425ea3e03ee702a7"
+            ]
+        ]
+    },
+    {
+        "id": "425ea3e03ee702a7",
+        "type": "function",
+        "z": "776dbce6f2849535",
+        "name": "Maak drempel",
+        "func": "// Maakt van het getal van de schuifbalk een commando\nmsg.payload = \"DREMPEL:\" + msg.payload + \"\\n\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 440,
+        "wires": [
+            [
+                "5c973d55b021a140"
+            ]
+        ]
+    },
+    {
+        "id": "c352c04f669b5be7",
+        "type": "ui_slider",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "label": "Tijd om te scoren (seconden)",
+        "tooltip": "",
+        "group": "dd48673e92b3d2bb",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "1",
+        "max": 10,
+        "step": 1,
+        "className": "",
+        "x": 260,
+        "y": 520,
+        "wires": [
+            [
+                "f2eb074020c9946b"
+            ]
+        ]
+    },
+    {
+        "id": "f2eb074020c9946b",
+        "type": "function",
+        "z": "776dbce6f2849535",
+        "name": "Maak WORPTIJD",
+        "func": "// De schuifbalk geeft seconden naar mili veranderen\nlet milliseconden = msg.payload * 1000;\nmsg.payload = \"WORPTIJD:\" + milliseconden + \"\\n\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 510,
+        "y": 520,
+        "wires": [
+            [
+                "5c973d55b021a140"
+            ]
+        ]
+    },
+    {
+        "id": "8b95b0dfb21da465",
+        "type": "ui_switch",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "label": "Geluid",
+        "tooltip": "",
+        "group": "dd48673e92b3d2bb",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 310,
+        "y": 600,
+        "wires": [
+            [
+                "c7764e09fcb1e72d"
+            ]
+        ]
+    },
+    {
+        "id": "c7764e09fcb1e72d",
+        "type": "function",
+        "z": "776dbce6f2849535",
+        "name": "Maak GELUID",
+        "func": "// Schakelaar aan (true) = geluid aan, uit (false) = geluid uit\nif (msg.payload == true) {\n    msg.payload = \"GELUID:1\\n\";\n} else {\n    msg.payload = \"GELUID:0\\n\";\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 540,
+        "y": 580,
+        "wires": [
+            [
+                "5c973d55b021a140"
+            ]
+        ]
+    },
+    {
+        "id": "c2b859046a38f7de",
+        "type": "inject",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "3",
+        "topic": "",
+        "payload": "50",
+        "payloadType": "num",
+        "x": 110,
+        "y": 440,
+        "wires": [
+            [
+                "2d6e4986389b98a1"
+            ]
+        ]
+    },
+    {
+        "id": "1a28278d1e4fc297",
+        "type": "inject",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "3",
+        "topic": "",
+        "payload": "true",
+        "payloadType": "bool",
+        "x": 170,
+        "y": 600,
+        "wires": [
+            [
+                "8b95b0dfb21da465"
+            ]
+        ]
+    },
+    {
+        "id": "71166e255f0e3182",
+        "type": "inject",
+        "z": "776dbce6f2849535",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "3",
+        "topic": "",
+        "payload": "3",
+        "payloadType": "num",
+        "x": 50,
+        "y": 520,
+        "wires": [
+            [
+                "c352c04f669b5be7"
+            ]
+        ]
+    },
+    {
+        "id": "85392648b5856c3e",
         "type": "global-config",
         "env": [],
         "modules": {
