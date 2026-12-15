@@ -40,7 +40,7 @@ Tier 2:
 Na elke worp berekent Node-RED een paar dingen:
 
 - **Aantal worpen, aantal raak en scorepercentage**: zo zie je hoe goed je gooit.
-- **Huidige reeks en langste reeks**: hoeveel keer je na elkaar raak gooide, en je record.
+- **Huidige reeks en record**: hoeveel keer je na elkaar raak gooide, en je record.
 - **Hot hand**: hoeveel procent van je worpen raak is als de worp ervoor ook raak was.
   Ik vergelijk dat met je gewone scorepercentage. Is het minstens 10% hoger, dan scoor
   je echt vaker na een raak. Is het ongeveer gelijk, dan zijn je reeksen gewoon toeval.
@@ -76,5 +76,42 @@ Node-RED:
 6. Het dashboard staat op http://127.0.0.1:1880/ui
 
 ## Proces en reflectie
-Volgt.
+
+### Plan vs. wat er echt gebeurde
+
+Ik heb eerst een paar ideeën bekeken voor ik koos voor de mini-basket. Het idee met de
+hot hand sprak me aan omdat ik dan echt een vraag kon beantwoorden met data.
+
+Ik heb een planning per dag gemaakt en die een paar keer aangepast, bijvoorbeeld toen
+ik in het weekend geen tijd had. Eerst de Arduino (lichtpoort, ultrasone sensor, knop,
+buzzer, afstandsbediening), dan Node-RED, en op het einde de ring bouwen. Node-RED ging sneller dan ik had verwacht. De ring bouwen en de LED en LDR in de Pringles-bus krijgen was moeilijker.
+
+### Grootste probleem en hoe ik het oploste
+
+Het grootste probleem was dat mijn lichtsensor altijd 0 gaf, ook al leek alles goed
+aangesloten. Ik heb toen een kabel rechtstreeks van 5V naar A0 gestoken. Dat gaf 1023,
+dus de Arduino werkte wel. Het probleem zat in de bedrading op het breadboard. Ik heb
+alles opnieuw opgebouwd met vaste rijen voor 5V, A0 en GND, en daarna werkte het.
+
+Andere problemen:
+- De drukknop stond verkeerd gedraaid, waardoor de Arduino dacht dat ik altijd drukte.
+- De afstandsbediening en de buzzer gebruikten dezelfde timer. Dat heb ik opgelost door
+  de IR-bibliotheek een andere timer te laten gebruiken.
+
+### Wat ik anders zou doen
+
+Ik zou mijn breadboard van in het begin beter plannen, met een vaste rij voor 5V
+en GND en duidelijke kleuren voor de kabels. Nu zaten mijn GND-rijen op een bepaald
+moment vol en moest ik nog dingen verplaatsen.
+
+En ik zou de ring vroeger bouwen. Aan de fysieke kant, zoals de LED en de LDR in de
+Pringles-bus krijgen, liep het meest anders dan ik had gedacht.
+
+### Bronnen en tools
+
+- Het lesmateriaal van Computer Toolkit
+- YouTube-filmpjes over Arduino en Node-RED
+- Tinkercad voor het bedradingsschema
+- Claude (AI) om dingen uitgelegd te krijgen en te debuggen, bijvoorbeeld hoe een
+  spanningsdeler werkt, wat een regex doet en waarom mijn lichtsensor 0 gaf.
 
