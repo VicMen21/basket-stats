@@ -165,7 +165,7 @@ int leesAfstand()
   digitalWrite(TRIG_PIN, LOW);
   delayMicroseconds(2);
   digitalWrite(TRIG_PIN, HIGH);
-  delayMicroseconds(10);
+  delayMicroseconds(10);  
   digitalWrite(TRIG_PIN, LOW);
 
   // Meten hoe lang de echo onderweg was (in microseconden), max 30 ms wachten
